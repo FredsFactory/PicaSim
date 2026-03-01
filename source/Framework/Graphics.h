@@ -15,6 +15,19 @@
 #elif defined(PS_PLATFORM_IOS)
 #include <OpenGLES/ES2/gl.h>
 #include <OpenGLES/ES2/glext.h>
+#elif defined(PICASIM_MACOS) || defined(__APPLE__)
+#include <OpenGL/gl.h>
+#include <OpenGL/glext.h>
+// GLES2 compatibility constants not present in macOS OpenGL headers
+#ifndef GL_MAX_VERTEX_UNIFORM_VECTORS
+#define GL_MAX_VERTEX_UNIFORM_VECTORS     0x8DFB
+#endif
+#ifndef GL_MAX_VARYING_VECTORS
+#define GL_MAX_VARYING_VECTORS            0x8DFC
+#endif
+#ifndef GL_MAX_FRAGMENT_UNIFORM_VECTORS
+#define GL_MAX_FRAGMENT_UNIFORM_VECTORS   0x8DFD
+#endif
 #else
 #include <GL/gl.h>
 #include <GL/glext.h>

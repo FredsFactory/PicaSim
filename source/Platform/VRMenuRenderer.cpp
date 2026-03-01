@@ -10,7 +10,13 @@
 #include "../Framework/ShaderManager.h"
 #include "../Framework/Shaders.h"
 
+#ifdef _WIN32
 #include <glad/glad.h>
+#elif defined(__APPLE__)
+#include <OpenGL/gl.h>
+#else
+#include <GL/gl.h>
+#endif
 #include <SDL.h>
 #include "imgui.h"
 

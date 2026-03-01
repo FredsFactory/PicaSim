@@ -53,6 +53,11 @@ add_compile_definitions(
     $<$<CONFIG:Release>:NDEBUG>
 )
 
+# Silence macOS OpenGL deprecation warnings (OpenGL deprecated since 10.14 but still functional)
+if(APPLE AND NOT IOS)
+    add_compile_definitions(GL_SILENCE_DEPRECATION)
+endif()
+
 # --------------------------------------------------------------------------
 # Dependencies: built from third_party/ submodules on all platforms.
 # vcpkg provides only GLAD (Windows) and OpenXR (optional VR, Windows).
@@ -81,6 +86,10 @@ else()
     set(SDL_SHARED OFF CACHE BOOL "" FORCE)
     set(SDL_STATIC ON CACHE BOOL "" FORCE)
     set(LIBTYPE "STATIC" CACHE STRING "" FORCE)
+    # VR not supported on macOS/Linux, only Windows
+    if(NOT WIN32)
+        set(PICASIM_ENABLE_VR OFF CACHE BOOL "" FORCE)
+    endif()
 endif()
 
 # --- Common build options ---
@@ -97,6 +106,12 @@ set(GLM_BUILD_INSTALL OFF CACHE BOOL "" FORCE)
 
 # --- Build dependencies from submodules ---
 add_subdirectory(third_party/SDL2)
+
+# Prevent openal-soft from adding -Wl,-z,max-page-size=16384 which is a GNU ld
+# flag not supported by Apple's ld linker
+if(APPLE)
+    set(HAS_MAX_PAGE_SIZE_16384 OFF CACHE BOOL "" FORCE)
+endif()
 add_subdirectory(third_party/openal-soft)
 add_subdirectory(third_party/glm)
 
@@ -114,7 +129,10 @@ add_library(SDL2_net STATIC
     third_party/SDL2_net/SDLnetUDP.c
     third_party/SDL2_net/SDLnetselect.c
 )
-target_include_directories(SDL2_net PUBLIC third_party/SDL2_net)
+target_include_directories(SDL2_net PUBLIC
+    third_party/SDL2_net
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL2/include
+)
 target_link_libraries(SDL2_net PUBLIC ${SDL2_LIB})
 if(WIN32)
     target_link_libraries(SDL2_net PRIVATE ws2_32 iphlpapi)
@@ -248,6 +266,7 @@ target_include_directories(Platform PUBLIC
     source/Platform
     ${STB_INCLUDE_DIRS}
     ${BULLET_SOURCE_DIR}
+    ${CMAKE_SOURCE_DIR}/third_party/SDL2/include
 )
 
 target_link_libraries(Platform PUBLIC

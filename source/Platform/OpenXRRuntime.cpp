@@ -5,7 +5,13 @@
 #include "Window.h"
 #include "../Framework/Trace.h"
 
+#ifdef _WIN32
 #include <glad/glad.h>
+#elif defined(__APPLE__)
+#include <OpenGL/gl.h>
+#else
+#include <GL/gl.h>
+#endif
 #include <SDL.h>
 #include <SDL_syswm.h>
 

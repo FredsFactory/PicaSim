@@ -8,7 +8,13 @@
 #include "../Framework/Graphics.h"
 #include "../Framework/Trace.h"
 
+#ifdef _WIN32
 #include <glad/glad.h>
+#elif defined(__APPLE__)
+#include <OpenGL/gl.h>
+#else
+#include <GL/gl.h>
+#endif
 
 //======================================================================================================================
 // Static member initialization

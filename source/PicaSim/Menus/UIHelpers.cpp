@@ -48,6 +48,8 @@ void Init()
     ImGui_ImplSDL2_InitForOpenGL(window.GetSDLWindow(), window.GetGLContext());
 #if defined(PICASIM_ANDROID) || defined(PICASIM_IOS)
     ImGui_ImplOpenGL3_Init("#version 100");
+#elif defined(PICASIM_MACOS) || defined(__APPLE__)
+    ImGui_ImplOpenGL3_Init("#version 120");
 #else
     ImGui_ImplOpenGL3_Init("#version 130");
 #endif

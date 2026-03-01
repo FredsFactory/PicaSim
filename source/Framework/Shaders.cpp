@@ -5,6 +5,11 @@
 // Desktop GL 3.0 uses GLSL 130, OpenGL ES 2.0 uses GLSL 100
 #if defined(PS_PLATFORM_ANDROID) || defined(PS_PLATFORM_IOS)
 #define GLSL(src) "#version 100\n" #src
+#elif defined(PICASIM_MACOS) || defined(__APPLE__)
+// macOS supports OpenGL 2.1 (GLSL 1.20 max on default profile).
+// GLSL 1.20 has no precision qualifiers, so we define them as no-ops.
+// 'precision' is a reserved word in GLSL 1.20 so must also be defined away.
+#define GLSL(src) "#version 120\n#define lowp\n#define mediump\n#define highp\n#define precision\n" #src
 #else
 // Desktop GL - use version 130 which supports precision qualifiers as no-ops
 #define GLSL(src) "#version 130\n" #src
