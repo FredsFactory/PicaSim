@@ -16,11 +16,22 @@ ShaderManager& ShaderManager::GetInstance()
 //======================================================================================================================
 ShaderManager::ShaderManager(LoadingScreenHelper* loadingScreen)
 {
-    int maxVertexUniforms, maxVertexAttribs, maxVaryingVectors, maxFragmentUniformVectors;
-    glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &maxVertexUniforms);
+    // Query GPU limits for debugging.
+    // GL_MAX_VERTEX_UNIFORM_VECTORS / GL_MAX_VARYING_VECTORS / GL_MAX_FRAGMENT_UNIFORM_VECTORS
+    // are GLES2-only enums. Desktop GL 2.1 uses different enums (divide components by 4).
+    int maxVertexUniforms = 0, maxVertexAttribs = 0, maxVaryingVectors = 0, maxFragmentUniformVectors = 0;
     glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &maxVertexAttribs);
-    glGetIntegerv(GL_MAX_VARYING_VECTORS, &maxVaryingVectors);
+#if defined(PS_PLATFORM_ANDROID) || defined(PS_PLATFORM_IOS)
+    glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS,   &maxVertexUniforms);
+    glGetIntegerv(GL_MAX_VARYING_VECTORS,          &maxVaryingVectors);
     glGetIntegerv(GL_MAX_FRAGMENT_UNIFORM_VECTORS, &maxFragmentUniformVectors);
+#else
+    // Desktop GL: use component-based queries (vectors = components / 4)
+    int components = 0;
+    glGetIntegerv(GL_MAX_VERTEX_UNIFORM_COMPONENTS,   &components); maxVertexUniforms = components / 4;
+    glGetIntegerv(GL_MAX_VARYING_FLOATS,               &components); maxVaryingVectors = components / 4;
+    glGetIntegerv(GL_MAX_FRAGMENT_UNIFORM_COMPONENTS, &components); maxFragmentUniformVectors = components / 4;
+#endif
 
     mShaders[SHADER_SIMPLE]                        = std::make_unique<SimpleShader>();
     mShaders[SHADER_CONTROLLER]                    = std::make_unique<ControllerShader>();

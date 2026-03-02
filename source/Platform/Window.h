@@ -45,14 +45,28 @@ public:
         bool ProcessEvents();
 
         // Accessors
-        int GetWidth() const { return mWidth; }
-        int GetHeight() const { return mHeight; }
+        int GetWidth() const { return mWidth; }           // Drawable pixels (for GL viewport)
+        int GetHeight() const { return mHeight; }          // Drawable pixels (for GL viewport)
+        int GetLogicalWidth() const { return mLogicalWidth > 0 ? mLogicalWidth : mWidth; }   // Logical points (for input)
+        int GetLogicalHeight() const { return mLogicalHeight > 0 ? mLogicalHeight : mHeight; } // Logical points (for input)
+        float GetPixelScale() const { return mLogicalWidth > 0 ? (float)mWidth / mLogicalWidth : 1.0f; }
         float GetAspectRatio() const { return mWidth > 0 ? (float)mWidth / mHeight : 1.0f; }
         bool IsFullscreen() const { return mFullscreen; }
         bool IsInitialized() const { return mWindow != nullptr; }
 
         // Update internal size (called on resize events)
         void SetSize(int width, int height) { mWidth = width; mHeight = height; }
+
+        // Update sizes from the actual SDL window (drawable pixels + logical points).
+        // Always use this after window resize/fullscreen events instead of SetSize().
+        void UpdateSizeFromDrawable()
+        {
+            if (mWindow)
+            {
+                SDL_GL_GetDrawableSize(mWindow, &mWidth, &mHeight);
+                SDL_GetWindowSize(mWindow, &mLogicalWidth, &mLogicalHeight);
+            }
+        }
 
         // Window manipulation
         void SetFullscreen(bool fullscreen);
@@ -73,8 +87,10 @@ public:
 private:
         SDL_Window* mWindow;
         SDL_GLContext mContext;
-        int mWidth;
-        int mHeight;
+        int mWidth;           // Drawable pixels (HiDPI-aware, for GL)
+        int mHeight;          // Drawable pixels (HiDPI-aware, for GL)
+        int mLogicalWidth;    // Logical points (for input/UI, 1x on all displays)
+        int mLogicalHeight;   // Logical points (for input/UI, 1x on all displays)
         bool mFullscreen;
         int mGlMajorVersion;
         int mGlMinorVersion;

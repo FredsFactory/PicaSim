@@ -943,11 +943,10 @@ void PollEvents()
             if (event.window.event == SDL_WINDOWEVENT_RESIZED ||
                 event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
             {
-                // Update window size
+                // Update window size using drawable pixels (not logical points)
+                // to correctly handle HiDPI/Retina displays where drawable > logical
                 if (gWindow)
-                {
-                    gWindow->SetSize(event.window.data1, event.window.data2);
-                }
+                    gWindow->UpdateSizeFromDrawable();
             }
             // Fall through to pass to input system
         default:

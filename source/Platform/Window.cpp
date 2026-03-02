@@ -22,6 +22,8 @@ Window::Window()
     , mContext(nullptr)
     , mWidth(0)
     , mHeight(0)
+    , mLogicalWidth(0)
+    , mLogicalHeight(0)
     , mFullscreen(false)
     , mGlMajorVersion(0)
     , mGlMinorVersion(0)
@@ -98,6 +100,8 @@ bool Window::Init(int width, int height, const char* title, bool fullscreen, int
     windowFlags |= SDL_WINDOW_FULLSCREEN;
 #else
     windowFlags |= SDL_WINDOW_RESIZABLE;
+    // HiDPI/Retina: let SDL use the full pixel resolution on Retina displays
+    windowFlags |= SDL_WINDOW_ALLOW_HIGHDPI;
     if (fullscreen)
     {
         windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
@@ -201,8 +205,9 @@ bool Window::Init(int width, int height, const char* title, bool fullscreen, int
     // Enable vsync (1 = enable, 0 = disable, -1 = adaptive)
     SDL_GL_SetSwapInterval(1);
 
-    // Get actual window size (may differ from requested due to DPI scaling)
-    SDL_GetWindowSize(mWindow, &mWidth, &mHeight);
+    // Get actual drawable size in pixels (2x logical size on HiDPI/Retina displays)
+    SDL_GL_GetDrawableSize(mWindow, &mWidth, &mHeight);
+    SDL_GetWindowSize(mWindow, &mLogicalWidth, &mLogicalHeight);
     mFullscreen = fullscreen;
 
     // Get OpenGL version
@@ -247,6 +252,8 @@ void Window::Shutdown()
 
     mWidth = 0;
     mHeight = 0;
+    mLogicalWidth = 0;
+    mLogicalHeight = 0;
     mFullscreen = false;
 }
 
@@ -272,8 +279,10 @@ bool Window::ProcessEvents()
             if (event.window.event == SDL_WINDOWEVENT_RESIZED ||
                 event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
             {
-                mWidth = event.window.data1;
-                mHeight = event.window.data2;
+                // Use drawable size (pixels) not logical size (points)
+                SDL_GL_GetDrawableSize(mWindow, &mWidth, &mHeight);
+                mLogicalWidth = event.window.data1;
+                mLogicalHeight = event.window.data2;
             }
             break;
 
@@ -303,7 +312,8 @@ void Window::SetFullscreen(bool fullscreen)
         if (SDL_SetWindowFullscreen(mWindow, flags) == 0)
         {
             mFullscreen = fullscreen;
-            SDL_GetWindowSize(mWindow, &mWidth, &mHeight);
+            SDL_GL_GetDrawableSize(mWindow, &mWidth, &mHeight);
+            SDL_GetWindowSize(mWindow, &mLogicalWidth, &mLogicalHeight);
         }
     }
 }

@@ -98,10 +98,11 @@ std::string GetDeviceID()
 
 int GetDisplayWidth()
 {
-    // Return window width if window exists
+    // Return logical window size (in points, not drawable pixels) so that
+    // input coordinates (which SDL reports in logical coords) are consistent
     if (gWindow && gWindow->IsInitialized())
     {
-        return gWindow->GetWidth();
+        return gWindow->GetLogicalWidth();
     }
     // Fall back to display mode
     SDL_DisplayMode mode;
@@ -114,10 +115,11 @@ int GetDisplayWidth()
 
 int GetDisplayHeight()
 {
-    // Return window height if window exists
+    // Return logical window size (in points, not drawable pixels) so that
+    // input coordinates (which SDL reports in logical coords) are consistent
     if (gWindow && gWindow->IsInitialized())
     {
-        return gWindow->GetHeight();
+        return gWindow->GetLogicalHeight();
     }
     // Fall back to display mode
     SDL_DisplayMode mode;
